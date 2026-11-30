@@ -25,7 +25,8 @@ export async function saveGeneralSettings(form: FormData) {
     discourageSearch: form.get("discourageSearch") === "on",
   });
   revalidatePath("/", "layout");
-  go(`/admin/settings/${str(form, "tab") || ""}`.replace(/\/$/, "/"), "Settings saved.");
+  const tab = str(form, "tab") === "reading" ? "reading/" : "";
+  go(`/admin/settings/${tab}`, "Settings saved.");
 }
 
 export async function saveSeoSettings(form: FormData) {

@@ -27,16 +27,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = categories.find((c) => c.slug === slug);
   const title = entry?.title || cat?.name || "";
   const description = entry?.seoDescription || (entry ? excerptOf(entry, 30) : cat?.description) || undefined;
+  // Rank Math-style settings from the admin (Titles & Meta, and the post's Advanced tab).
+  const { getSeoSettings, getSettings } = await import("@/lib/content");
+  const [seo, site] = await Promise.all([getSeoSettings(), getSettings()]);
+  const image = entry?.featuredImage || seo.defaultImage || undefined;
   return {
-    title: { absolute: entry?.seoTitle || `${title} | ${siteInfo.name}` },
+    title: { absolute: entry?.seoTitle || `${title} ${seo.separator} ${site.name}` },
     description,
-    alternates: { canonical: `/${slug}/` },
+    alternates: { canonical: entry?.canonicalUrl || `/${slug}/` },
+    robots: entry?.robotsNoindex ? { index: false, follow: true } : undefined,
     openGraph: {
-      title,
+      title: entry?.seoTitle || title,
       description,
-      images: entry?.featuredImage ? [entry.featuredImage] : undefined,
+      images: image ? [{ url: image, alt: entry?.featuredImageAlt || title }] : undefined,
       type: entry?.type === "post" ? "article" : "website",
+      ...(entry?.type === "post" ? { publishedTime: entry.date ?? undefined, modifiedTime: entry.modified ?? undefined } : {}),
     },
+    twitter: { card: "summary_large_image" },
   };
 }
 

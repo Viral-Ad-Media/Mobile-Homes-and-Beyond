@@ -128,7 +128,9 @@ export default function AdminShell({
 /** Shows ?message=… as a dismissible WordPress notice. */
 function Flash() {
   const params = useSearchParams();
-  const msg = params.get("message");
+  const path = usePathname() ?? "";
+  // The editor shows its own save notice.
+  const msg = /^\/admin\/post\/\d+\/?$/.test(path) ? null : params.get("message");
   const denied = params.get("denied");
   const [hidden, setHidden] = useState<string | null>(null);
   const text = denied ? "Sorry, you are not allowed to access that page." : msg;

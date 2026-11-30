@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
       { source: "/page-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/post-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
+      // Old admin URLs and WordPress muscle memory
+      { source: "/admin/edit/:id/", destination: "/admin/post/:id/", permanent: false },
+      { source: "/admin/new/", destination: "/admin/post/new/", permanent: false },
+      { source: "/wp-admin/", destination: "/admin/", permanent: false },
+      { source: "/wp-login.php", destination: "/admin/login/", permanent: false },
     ];
   },
 };

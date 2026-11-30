@@ -95,7 +95,7 @@ export async function listCategories() {
   const rows = await db()
     .select({
       slug: schema.categories.slug, name: schema.categories.name, description: schema.categories.description,
-      parent: schema.categories.parent, count: sql<number>`(select count(*)::int from entry_categories ec join entries e on e.id = ec.entry_id where ec.category_slug = ${schema.categories.slug} and e.status <> 'trash')`,
+      parent: schema.categories.parent, count: sql<number>`(select count(*)::int from entry_categories ec join entries e on e.id = ec.entry_id where ec.category_slug = "categories"."slug" and e.status <> 'trash')`,
     })
     .from(schema.categories)
     .orderBy(asc(schema.categories.name));
@@ -106,7 +106,7 @@ export async function listTags() {
   return db()
     .select({
       slug: schema.tags.slug, name: schema.tags.name, description: schema.tags.description,
-      count: sql<number>`(select count(*)::int from entry_tags et join entries e on e.id = et.entry_id where et.tag_slug = ${schema.tags.slug} and e.status <> 'trash')`,
+      count: sql<number>`(select count(*)::int from entry_tags et join entries e on e.id = et.entry_id where et.tag_slug = "tags"."slug" and e.status <> 'trash')`,
     })
     .from(schema.tags)
     .orderBy(asc(schema.tags.name));
@@ -125,7 +125,7 @@ export async function listUsers() {
   return db()
     .select({
       id: schema.user.id, name: schema.user.name, email: schema.user.email, role: schema.user.role, createdAt: schema.user.createdAt,
-      posts: sql<number>`(select count(*)::int from entries e where e.author_id = ${schema.user.id} and e.type = 'post' and e.status <> 'trash')`,
+      posts: sql<number>`(select count(*)::int from entries e where e.author_id = "user"."id" and e.type = 'post' and e.status <> 'trash')`,
     })
     .from(schema.user)
     .orderBy(asc(schema.user.name));

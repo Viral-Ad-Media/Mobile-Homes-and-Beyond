@@ -183,6 +183,12 @@ export async function getSettings(): Promise<GeneralSettings> {
   });
 }
 
+export type SeoSettings = { separator: string; defaultImage: string; publisher: string; publisherLogo: string; minScore: number };
+export async function getSeoSettings(): Promise<SeoSettings> {
+  const s = await getSettings();
+  return getOption<SeoSettings>("settings:seo", { separator: "|", defaultImage: "", publisher: s.name, publisherLogo: "", minScore: 80 });
+}
+
 export async function getCategory(slug: string): Promise<Category | undefined> {
   return (await getCategories()).find((c) => c.slug === slug);
 }

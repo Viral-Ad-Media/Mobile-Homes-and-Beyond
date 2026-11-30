@@ -16,7 +16,7 @@ Better Auth lets you edit it.
 | `public/wp-content/uploads/` | Original images at their original paths |
 | `scripts/import-wordpress.mjs` | WordPress SQL dump → `content/site.json` |
 | `scripts/db-setup.mjs` | Creates the tables and loads `content/site.json` into the database |
-| `next.config.ts`, `proxy.ts` | Redirects old and hacked URLs; adds WordPress-style trailing slashes |
+| `next.config.ts`, `proxy.ts` | Redirects old and hacked URLs and the ones added in Rank Math SEO → Redirections; adds WordPress-style trailing slashes |
 
 ## Environment variables
 
@@ -27,6 +27,13 @@ Copy `.env.example` to `.env.local` (or set these in your host, e.g. Vercel):
 - `BETTER_AUTH_SECRET`: a long random string (`openssl rand -base64 32`)
 - `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL`: the public URL, e.g. `https://mobilehomesandbeyond.com`
 - `ADMIN_EMAIL`: the email allowed to create the admin account
+- `BLOB_READ_WRITE_TOKEN` (optional but recommended): a Vercel Blob store for
+  media uploads. With it, uploads go straight from the browser to Blob in parts,
+  so files over 4 MB (up to 500 MB) work. Without it, uploads are saved to
+  `public/uploads/`, which only works in local development.
+- `RESEND_API_KEY` and `EMAIL_FROM` (optional): turn on “Lost your password?”
+  emails through Resend. `EMAIL_FROM` must be an address on a domain verified
+  in Resend, e.g. `Mobile Homes and Beyond <noreply@mobilehomesandbeyond.com>`.
 
 ## Run / deploy
 
@@ -46,9 +53,27 @@ deploys.
 
 1. Deploy with the environment variables above.
 2. Visit `/admin/setup/` and create your account using the `ADMIN_EMAIL` address. This works only once.
-3. Sign in at `/admin/login/`. You can then edit, add, draft or delete posts
-   and pages. Saving updates the live site immediately. Bodies are HTML and are
-   sanitised on save, so scripts are stripped.
+3. Sign in at `/admin/login/` (or `/wp-login.php`).
+
+The admin is laid out like WordPress (`app/admin/`, our own code and styles):
+
+| Menu | What you can do |
+| --- | --- |
+| Dashboard | At a Glance, Rank Math overview, recent activity, Quick Draft |
+| Posts / Pages | List with status filters, search, sorting, Quick Edit, Bulk Edit (status, categories, tags, table of contents), trash and restore |
+| Editor | Classic Visual/Text editor, Add Media, affiliate product boxes, galleries, columns, buttons, a Table of Contents on/off switch, scheduling, visibility, autosave every minute, and revisions you can compare and restore |
+| Rank Math box | Focus keywords, the score out of 100 with every test explained, Google snippet preview, canonical URL and noindex |
+| Media | Grid and list library, bulk delete, uploads (large files through Vercel Blob), and crop, rotate, flip and scale (saved as a new file) |
+| Products | Saved affiliate products: image, link, price, rating, badge, pros, layout and color, with a live preview |
+| Appearance | Menus (header with dropdowns, footer) and footer Widgets |
+| Users | Administrator, Editor, Author, Contributor and Subscriber roles |
+| Tools | Import a WordPress XML or JSON export; export as WordPress XML or JSON |
+| Settings | Site title, tagline, posts per page, search engine visibility |
+| Rank Math SEO | SEO Analyzer across all posts, Redirections (301/302/307/410 with hit counts), Titles & Meta |
+
+The SEO score is computed by `lib/seo/analyze.ts`, which follows Rank Math's
+tests and weights. `npx tsx scripts/seo-audit.ts` prints every post's score from
+`content/site.json`.
 
 ## Re-importing from WordPress
 

@@ -410,3 +410,33 @@ tr:hover .row-actions, tr:focus-within .row-actions { visibility: visible; }
   .wp-modal-backdrop { padding: 0; }
   .wp-modal { max-height: 100vh; height: 100%; }
 }
+
+/* ---------- Revisions ---------- */
+.revisions-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #dcdcde; padding: 12px; margin: 12px 0; }
+.rev-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rev-pick select { max-width: 100%; }
+.rev-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.rev-cols > div { padding: 6px 10px; border-bottom: 1px solid #f0f0f1; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.rev-cols .del { background: #fbeaea; }
+.rev-cols .add { background: #e6f6e6; }
+.rev-head > div { font-weight: 600; background: #f6f7f7; border: 1px solid #dcdcde; }
+.rev-field { background: #fff; border: 1px solid #dcdcde; margin-top: 12px; }
+.rev-field h3 { margin: 0; padding: 8px 10px; font-size: 14px; border-bottom: 1px solid #dcdcde; }
+.rev-diff { max-height: 70vh; overflow: auto; }
+@media (max-width: 782px) { .rev-cols { grid-template-columns: 1fr; } }
+
+/* ---------- Term screens (two columns like edit-tags.php) ---------- */
+.col-wrap { display: grid; grid-template-columns: minmax(260px, 35%) 1fr; gap: 24px; align-items: start; margin-top: 12px; }
+.col-wrap h2 { font-size: 1.3em; margin: 0 0 12px; }
+.form-field { margin: 0 0 14px; display: grid; gap: 4px; }
+.form-field input[type=text], .form-field select, .form-field textarea { width: 100%; }
+.form-field p { margin: 0; color: #646970; font-size: 13px; }
+@media (max-width: 960px) { .col-wrap { grid-template-columns: 1fr; } }
+.media-grid-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border: 1px solid #dcdcde; padding: 10px; margin: 12px 0; }
+.media-grid-toolbar .grow { flex: 1; }
+.attachments li a { position: absolute; inset: 0; }
+.attachments li .file-icon { display: grid; place-items: center; height: 100%; font-size: 12px; color: #50575e; padding: 8px; text-align: center; }
+.attachments li label.pick { position: absolute; top: 4px; left: 4px; z-index: 2; background: #fff; padding: 2px; line-height: 0; }
+.product-thumb { width: 60px; height: 60px; object-fit: contain; background: #f6f7f7; border: 1px solid #dcdcde; }
+.wrap > h2 { font-size: 1.3em; margin: 1em 0 .6em; font-weight: 600; }
+.wrap form > h2 { font-size: 1.3em; margin: 1.2em 0 .4em; font-weight: 600; }

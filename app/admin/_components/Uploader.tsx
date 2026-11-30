@@ -8,11 +8,12 @@ export default function Uploader({ blob, onUploaded }: { blob: boolean; onUpload
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
+  const next = useRef(0);
 
   async function handle(files: FileList | null) {
     if (!files?.length) return;
     for (const file of Array.from(files)) {
-      const idx = items.length;
+      const idx = next.current++;
       setItems((s) => [...s, { name: file.name, pct: 0 }]);
       const set = (patch: Partial<Item>) => setItems((s) => s.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
       try {

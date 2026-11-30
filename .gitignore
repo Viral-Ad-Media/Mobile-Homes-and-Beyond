@@ -9,3 +9,6 @@ out
 next-env.d.ts
 
 !db/schema.sql
+
+# Local-dev media uploads (production uses Vercel Blob)
+/public/uploads/
