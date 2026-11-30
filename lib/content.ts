@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte, ne, or } from "drizzle-orm";
 import seed from "@/content/site.json";
 import { db, hasDatabase, schema } from "@/lib/db";
+import type { Status } from "@/lib/db/schema";
 
 /**
  * Content comes from Neon (DATABASE_URL). Without a database (local preview)
@@ -13,7 +14,7 @@ export type Entry = {
   type: "post" | "page";
   slug: string;
   title: string;
-  status?: "published" | "draft";
+  status?: Status;
   date: string | null;
   modified: string | null;
   categories: string[];
@@ -22,6 +23,14 @@ export type Entry = {
   html: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  focusKeyword?: string;
+  seoScore?: number | null;
+  featuredImageAlt?: string | null;
+  showToc?: boolean;
+  tags?: string[];
+  authorId?: string | null;
+  canonicalUrl?: string | null;
+  robotsNoindex?: boolean;
 };
 
 export type Category = { slug: string; name: string; description: string };
@@ -50,18 +59,22 @@ async function loadEntries(where?: { type?: "post" | "page"; slug?: string; incl
   const conds = [];
   if (where?.type) conds.push(eq(entries.type, where.type));
   if (where?.slug !== undefined) conds.push(eq(entries.slug, where.slug));
-  if (!where?.includeDrafts) conds.push(eq(entries.status, "published"));
+  if (!where?.includeDrafts)
+    conds.push(
+      or(eq(entries.status, "published"), and(eq(entries.status, "future"), lte(entries.publishedAt, new Date())))!,
+    );
+  else conds.push(ne(entries.status, "trash"));
   const rows = await db()
     .select()
     .from(entries)
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(desc(entries.publishedAt));
   if (!rows.length) return [];
-  const links = await db()
-    .select()
-    .from(entryCategories)
-    .where(inArray(entryCategories.entryId, rows.map((r) => r.id)))
-    .orderBy(asc(entryCategories.position));
+  const ids = rows.map((r) => r.id);
+  const [links, tagLinks] = await Promise.all([
+    db().select().from(entryCategories).where(inArray(entryCategories.entryId, ids)).orderBy(asc(entryCategories.position)),
+    db().select().from(schema.entryTags).where(inArray(schema.entryTags.entryId, ids)),
+  ]);
   return rows.map<Entry>((r) => ({
     id: r.id,
     type: r.type,
@@ -76,6 +89,14 @@ async function loadEntries(where?: { type?: "post" | "page"; slug?: string; incl
     html: r.html,
     seoTitle: r.seoTitle,
     seoDescription: r.seoDescription,
+    focusKeyword: r.focusKeyword,
+    seoScore: r.seoScore,
+    featuredImageAlt: r.featuredImageAlt,
+    showToc: r.showToc,
+    tags: tagLinks.filter((l) => l.entryId === r.id).map((l) => l.tagSlug),
+    authorId: r.authorId,
+    canonicalUrl: r.canonicalUrl,
+    robotsNoindex: r.robotsNoindex,
   }));
 }
 
@@ -88,7 +109,78 @@ export async function getEntry(slug: string): Promise<Entry | undefined> {
 
 export async function getCategories(): Promise<Category[]> {
   if (!hasDatabase()) return file.categories;
-  return db().select().from(schema.categories).orderBy(asc(schema.categories.name));
+  return db()
+    .select({ slug: schema.categories.slug, name: schema.categories.name, description: schema.categories.description })
+    .from(schema.categories)
+    .orderBy(asc(schema.categories.name));
+}
+
+/** A row from the options table (settings, menus, widgets), or the fallback. */
+export async function getOption<T>(key: string, fallback: T): Promise<T> {
+  if (!hasDatabase()) return fallback;
+  try {
+    const [row] = await db().select().from(schema.options).where(eq(schema.options.key, key));
+    return row ? ({ ...fallback, ...(row.value as object) } as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export type MenuItem = { label: string; href: string; children?: MenuItem[] };
+export const DEFAULT_PRIMARY_MENU: MenuItem[] = [
+  { href: "/", label: "Home" },
+  {
+    href: "/mobile-home-skirting/",
+    label: "Mobile Home Skirting",
+    children: [
+      { href: "/traditional-skirting/", label: "Traditional Skirting" },
+      { href: "/rock-skirting/", label: "Rock Skirting" },
+      { href: "/premium-skirting/", label: "Premium Skirting" },
+    ],
+  },
+  { href: "/home-financing/", label: "Home Financing" },
+  { href: "/blog/", label: "Blog" },
+  { href: "/tips/", label: "Tips" },
+  { href: "/about-author/", label: "About" },
+];
+
+export async function getMenu(location: "primary" | "footer"): Promise<MenuItem[]> {
+  const fallback = location === "primary" ? DEFAULT_PRIMARY_MENU : [];
+  const v = await getOption<{ items: MenuItem[] }>(`menu:${location}`, { items: fallback });
+  return v.items;
+}
+
+export type Widget =
+  | { type: "about"; title: string; text: string; disclosure: string }
+  | { type: "categories"; title: string }
+  | { type: "recent"; title: string; count: number }
+  | { type: "menu"; title: string }
+  | { type: "html"; title: string; html: string };
+
+export const DEFAULT_FOOTER_WIDGETS: Widget[] = [
+  {
+    type: "about",
+    title: "",
+    text: "Unbiased reviews, guides and how-tos for mobile home skirting, repairs and financing.",
+    disclosure: "As an Amazon Associate we earn from qualifying purchases.",
+  },
+  { type: "categories", title: "Categories" },
+  { type: "recent", title: "Recent posts", count: 5 },
+];
+
+export async function getWidgets(area: "footer"): Promise<Widget[]> {
+  const v = await getOption<{ items: Widget[] }>(`widgets:${area}`, { items: DEFAULT_FOOTER_WIDGETS });
+  return v.items;
+}
+
+export type GeneralSettings = { name: string; tagline: string; postsPerPage: number; discourageSearch: boolean };
+export async function getSettings(): Promise<GeneralSettings> {
+  return getOption<GeneralSettings>("settings:general", {
+    name: file.site.name,
+    tagline: file.site.tagline,
+    postsPerPage: 12,
+    discourageSearch: false,
+  });
 }
 
 export async function getCategory(slug: string): Promise<Category | undefined> {

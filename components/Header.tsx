@@ -2,25 +2,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import Logo from "./Logo";
+import type { MenuItem } from "@/lib/content";
 
-const menu = [
-  { href: "/", label: "Home" },
-  {
-    href: "/mobile-home-skirting/",
-    label: "Mobile Home Skirting",
-    children: [
-      { href: "/traditional-skirting/", label: "Traditional Skirting" },
-      { href: "/rock-skirting/", label: "Rock Skirting" },
-      { href: "/premium-skirting/", label: "Premium Skirting" },
-    ],
-  },
-  { href: "/home-financing/", label: "Home Financing" },
-  { href: "/blog/", label: "Blog" },
-  { href: "/tips/", label: "Tips" },
-  { href: "/about-author/", label: "About" },
-];
 
-export default function Header() {
+
+export default function Header({ menu }: { menu: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
@@ -40,21 +26,21 @@ export default function Header() {
         <nav id="site-nav" className={`site-nav${open ? " open" : ""}`}>
           <ul>
             {menu.map((m) => (
-              <li key={m.href} className={m.children ? "has-children" : undefined}>
+              <li key={m.href + m.label} className={m.children?.length ? "has-children" : undefined}>
                 <Link href={m.href} onClick={() => setOpen(false)}>
                   {m.label}
                 </Link>
-                {m.children && (
+                {m.children?.length ? (
                   <ul className="sub-menu">
                     {m.children.map((c) => (
-                      <li key={c.href}>
+                      <li key={c.href + c.label}>
                         <Link href={c.href} onClick={() => setOpen(false)}>
                           {c.label}
                         </Link>
                       </li>
                     ))}
                   </ul>
-                )}
+                ) : null}
               </li>
             ))}
           </ul>

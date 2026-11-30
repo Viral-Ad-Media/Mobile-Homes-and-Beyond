@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   // proxy.ts adds the trailing slash itself so /api/auth/* (Better Auth) is left alone.
   skipTrailingSlashRedirect: true,
   images: { unoptimized: true },
+  // Imports (WordPress XML / JSON) are sent through a server action.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async redirects() {
     return [
       ...Object.entries(hijacked).map(([source, destination]) => ({

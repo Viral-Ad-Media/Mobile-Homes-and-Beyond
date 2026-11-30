@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
 import "./fonts.css";
 import "./globals.css";
+import "./blocks.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { siteInfo } from "@/lib/content";
+import SiteChrome from "@/components/SiteChrome";
+import { getMenu, getSettings, siteInfo } from "@/lib/content";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteInfo.url),
-  title: { default: siteInfo.name, template: `%s | ${siteInfo.name}` },
-  description: siteInfo.tagline,
-  openGraph: { siteName: siteInfo.name, type: "website" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  return {
+    metadataBase: new URL(siteInfo.url),
+    title: { default: s.name, template: `%s | ${s.name}` },
+    description: s.tagline,
+    openGraph: { siteName: s.name, type: "website" },
+    robots: s.discourageSearch ? { index: false, follow: false } : undefined,
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const menu = await getMenu("primary");
   return (
     <html lang="en">
       <body>
-        <a className="skip-link" href="#main">Skip to content</a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        <SiteChrome header={<Header menu={menu} />} footer={<Footer />}>
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );
