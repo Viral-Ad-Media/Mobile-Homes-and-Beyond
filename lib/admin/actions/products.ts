@@ -74,3 +74,9 @@ export async function saveProductForm(form: FormData) {
   if (r.error) redirect(`/admin/products/?message=${encodeURIComponent(r.error)}`);
   redirect(`/admin/products/?message=${encodeURIComponent("Product saved.")}`);
 }
+
+export async function getProductLibrary() {
+  await requireUser("edit_posts");
+  const { listProducts } = await import("@/lib/admin/queries");
+  return (await listProducts()).map((p) => ({ ...p, rating: p.rating ? String(p.rating) : "", updatedAt: p.updatedAt.toISOString() }));
+}

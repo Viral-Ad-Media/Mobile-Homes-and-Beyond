@@ -93,3 +93,16 @@ export async function bulkTerms(form: FormData) {
   }
   go(back, "Nothing to do.");
 }
+
+/** Editor sidebar: "+ Add New Category" */
+export async function addCategoryJson(name: string, parent: string | null): Promise<{ slug?: string; name?: string; error?: string }> {
+  await requireUser("manage_categories");
+  const clean = plainText(name);
+  const slug = slugify(clean);
+  if (!clean || !SLUG_RE.test(slug) || RESERVED_SLUGS.has(slug)) return { error: "Enter a valid category name." };
+  const clash = await db().select({ id: schema.entries.id }).from(schema.entries).where(eq(schema.entries.slug, slug));
+  if (clash.length) return { error: `/${slug}/ is already used by a post or page.` };
+  await db().insert(schema.categories).values({ slug, name: clean, parent: parent || null }).onConflictDoNothing();
+  revalidatePath("/", "layout");
+  return { slug, name: clean };
+}

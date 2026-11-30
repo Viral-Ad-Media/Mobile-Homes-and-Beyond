@@ -54,3 +54,17 @@ export async function deleteMedia(form: FormData) {
   revalidatePath("/admin/media/");
   redirect(`/admin/media/?message=${encodeURIComponent(`${ids.length} media file${ids.length === 1 ? "" : "s"} deleted.`)}`);
 }
+
+/** For the editor's media modal. */
+export async function getMediaLibrary() {
+  await requireUser("edit_posts");
+  const { listMedia } = await import("@/lib/admin/queries");
+  const rows = await listMedia();
+  return rows.map((m) => ({ ...m, uploadedAt: m.uploadedAt.toISOString() }));
+}
+
+export async function saveMediaMeta(id: number, meta: { alt: string; title: string; caption: string }) {
+  await requireUser("upload_files");
+  await db().update(schema.media).set({ alt: plainText(meta.alt), title: plainText(meta.title), caption: plainText(meta.caption) }).where(eq(schema.media.id, id));
+  return { ok: true };
+}
