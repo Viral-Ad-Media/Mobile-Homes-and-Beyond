@@ -2,7 +2,7 @@ import Link from "next/link";
 import PostCard from "@/components/PostCard";
 import { getCategories, getPosts } from "@/lib/content";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const GUIDE_CATEGORIES = ["traditional-skirting", "rock-skirting", "premium-skirting"];
 
