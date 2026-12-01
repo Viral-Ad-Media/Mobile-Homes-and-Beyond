@@ -22,6 +22,8 @@ export type Entry = {
   html: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Table of contents on/off. Set from the admin; undefined means on. */
+  showToc?: boolean;
 };
 
 export type Category = { slug: string; name: string; description: string };
@@ -76,6 +78,7 @@ async function loadEntries(where?: { type?: "post" | "page"; slug?: string; incl
     html: r.html,
     seoTitle: r.seoTitle,
     seoDescription: r.seoDescription,
+    showToc: (r as { showToc?: boolean }).showToc,
   }));
 }
 
