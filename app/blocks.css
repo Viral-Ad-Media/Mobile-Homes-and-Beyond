@@ -1,0 +1,25 @@
+/* Content blocks inserted by the /admin editor: gallery, columns and buttons.
+   (Affiliate product boxes and the table of contents are styled with the post page.) */
+.mhb-gallery { display: grid; gap: 12px; margin: 1.5em 0; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.mhb-gallery--cols-2 { --cols: 2; }
+.mhb-gallery--cols-3 { --cols: 3; }
+.mhb-gallery--cols-4 { --cols: 4; }
+.mhb-gallery figure { margin: 0; }
+.mhb-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.mhb-gallery figcaption { font-size: 14px; color: var(--secondary); margin-top: 4px; text-align: center; }
+@media (max-width: 640px) { .mhb-gallery { --cols: 2 !important; } }
+
+.mhb-columns { display: grid; gap: 24px; margin: 1.5em 0; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.mhb-columns--2 { --cols: 2; }
+.mhb-columns--3 { --cols: 3; }
+.mhb-column > :first-child { margin-top: 0; }
+@media (max-width: 720px) { .mhb-columns { grid-template-columns: 1fr; } }
+
+.mhb-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 1.5em 0; }
+.mhb-buttons--center { justify-content: center; }
+.mhb-btn { display: inline-block; padding: 12px 22px; border-radius: 6px; font: 600 16px var(--font-head); text-decoration: none !important; border: 2px solid var(--brand); }
+.mhb-btn--primary { background: var(--brand); color: #fff !important; }
+.mhb-btn--primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.mhb-btn--outline { background: transparent; color: var(--brand) !important; }
+.mhb-btn--outline:hover { background: var(--bg-alt); }
+.mhb-btn--yellow { background: var(--accent-yellow); border-color: var(--accent-yellow); color: #212121 !important; }

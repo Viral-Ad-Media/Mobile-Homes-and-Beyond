@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   // The first entry in redirects() adds the trailing slash, leaving /api/auth/* (Better Auth) alone.
   skipTrailingSlashRedirect: true,
   images: { unoptimized: true },
+  // Imports (WordPress XML / JSON) are sent through a server action.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async redirects() {
     return [
       // Add the trailing slash to page URLs requested without one. This is a config redirect
@@ -45,6 +47,11 @@ const nextConfig: NextConfig = {
       { source: "/page-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/post-sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
+      // Old admin URLs and WordPress muscle memory
+      { source: "/admin/edit/:id/", destination: "/admin/post/:id/", permanent: false },
+      { source: "/admin/new/", destination: "/admin/post/new/", permanent: false },
+      { source: "/wp-admin/", destination: "/admin/", permanent: false },
+      { source: "/wp-login.php", destination: "/admin/login/", permanent: false },
     ];
   },
 };
