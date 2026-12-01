@@ -16,7 +16,8 @@ Better Auth lets you edit it.
 | `public/wp-content/uploads/` | Original images at their original paths |
 | `scripts/import-wordpress.mjs` | WordPress SQL dump → `content/site.json` |
 | `scripts/db-setup.mjs` | Creates the tables and loads `content/site.json` into the database |
-| `next.config.ts`, `proxy.ts` | Redirects old and hacked URLs and the ones added in Rank Math SEO → Redirections; adds WordPress-style trailing slashes |
+| `next.config.ts` | Redirects old and hacked URLs; adds WordPress-style trailing slashes |
+| `app/[slug]/layout.tsx` | Applies redirects added in Rank Math SEO → Redirections, and outputs post schema |
 
 ## Environment variables
 
@@ -69,7 +70,7 @@ The admin is laid out like WordPress (`app/admin/`, our own code and styles):
 | Users | Administrator, Editor, Author, Contributor and Subscriber roles |
 | Tools | Import a WordPress XML or JSON export; export as WordPress XML or JSON |
 | Settings | Site title, tagline, posts per page, search engine visibility |
-| Rank Math SEO | SEO Analyzer across all posts, Redirections (301/302/307/410 with hit counts), Titles & Meta |
+| Rank Math SEO | SEO Analyzer across all posts, Redirections (301/302/307/410), Titles & Meta |
 
 The SEO score is computed by `lib/seo/analyze.ts`, which follows Rank Math's
 tests and weights. `npx tsx scripts/seo-audit.ts` prints every post's score from

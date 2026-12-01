@@ -7,7 +7,6 @@ import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import type { MenuItem, Widget } from "@/lib/content";
 import { plainText, sanitizeBody } from "@/lib/sanitize.mjs";
-import { clearRedirectCache } from "@/lib/redirects";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const go = (p: string, m: string) => redirect(`${p}${p.includes("?") ? "&" : "?"}message=${encodeURIComponent(m)}`);
@@ -99,20 +98,26 @@ export async function saveRedirect(form: FormData) {
     if (!destination) go("/admin/redirects/", "Enter a destination URL.");
     if (destination === source) go("/admin/redirects/", "Source and destination are the same.");
   } else destination = "";
-  if (id) await db().update(schema.redirects).set({ source, destination, code }).where(eq(schema.redirects.id, id));
+  if (id) {
+    const [old] = await db().select({ source: schema.redirects.source }).from(schema.redirects).where(eq(schema.redirects.id, id));
+    if (old) revalidatePath(old.source);
+    await db().update(schema.redirects).set({ source, destination, code }).where(eq(schema.redirects.id, id));
+  }
   else {
     const exists = await db().select({ id: schema.redirects.id }).from(schema.redirects).where(eq(schema.redirects.source, source));
     if (exists.length) go("/admin/redirects/", `A redirect from ${source} already exists.`);
     await db().insert(schema.redirects).values({ source, destination, code });
   }
-  clearRedirectCache();
+  revalidatePath(source);
   go("/admin/redirects/", id ? "Redirect updated." : "Redirect added.");
 }
 
 export async function deleteRedirects(form: FormData) {
   await requireUser("manage_options");
   const ids = form.getAll("ids").map(Number).filter(Boolean);
-  for (const id of ids) await db().delete(schema.redirects).where(eq(schema.redirects.id, id));
-  clearRedirectCache();
+  for (const id of ids) {
+    const [r] = await db().delete(schema.redirects).where(eq(schema.redirects.id, id)).returning({ source: schema.redirects.source });
+    if (r) revalidatePath(r.source);
+  }
   go("/admin/redirects/", `${ids.length} redirect${ids.length === 1 ? "" : "s"} deleted.`);
 }

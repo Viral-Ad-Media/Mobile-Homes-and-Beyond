@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { importData } from "@/lib/admin/transfer";
-import { clearRedirectCache } from "@/lib/redirects";
 
 export async function importFile(form: FormData) {
   const user = await requireUser("import");
@@ -18,7 +17,6 @@ export async function importFile(form: FormData) {
   } catch (e) {
     msg = `Import failed: ${(e as Error).message}`;
   }
-  clearRedirectCache();
   revalidatePath("/", "layout");
   redirect(`/admin/import/?message=${encodeURIComponent(msg)}`);
 }
