@@ -6,7 +6,7 @@ import PostCard from "@/components/PostCard";
 import { excerptOf, formatDate, getCategories, getPosts } from "@/lib/content";
 import { readingMinutes } from "@/lib/enhance";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "Blog",
   description:

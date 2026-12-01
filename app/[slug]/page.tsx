@@ -29,7 +29,7 @@ const AUTHOR = {
 type Props = { params: Promise<{ slug: string }> };
 
 // Pre-render known URLs; new ones (added in /admin) render on first visit.
-export const revalidate = 3600;
+export const revalidate = 86400;
 export async function generateStaticParams() {
   return (await allSlugs()).map((slug) => ({ slug }));
 }
