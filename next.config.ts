@@ -22,11 +22,20 @@ const hijacked: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   trailingSlash: true, // match WordPress permalinks (/slug/)
-  // proxy.ts adds the trailing slash itself so /api/auth/* (Better Auth) is left alone.
+  // The first entry in redirects() adds the trailing slash, leaving /api/auth/* (Better Auth) alone.
   skipTrailingSlashRedirect: true,
   images: { unoptimized: true },
   async redirects() {
     return [
+      // Add the trailing slash to page URLs requested without one. This is a config redirect
+      // rather than a Proxy because a Proxy runs a function on every request, including pages
+      // served from the CDN. Skips files (a dot in the last segment), the Better Auth API
+      // (its client calls paths without a slash) and static assets.
+      {
+        source: "/:path((?!api/|_next/|wp-content/|fonts/)(?:[^/]+/)*[^/.]+(?!/))",
+        destination: "/:path/",
+        permanent: true,
+      },
       ...Object.entries(hijacked).map(([source, destination]) => ({
         source: `${source}/`,
         destination,

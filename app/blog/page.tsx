@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PostCard from "@/components/PostCard";
 import { getCategories, getPosts } from "@/lib/content";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const metadata: Metadata = { title: "Blog", alternates: { canonical: "/blog/" } };
 
 export default async function Blog() {
