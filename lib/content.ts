@@ -41,9 +41,34 @@ const file = seed as unknown as {
   entries: (Entry & { images?: string[] })[];
 };
 
+/**
+ * The public address used in canonical tags, the sitemap and robots.txt.
+ * NEXT_PUBLIC_SITE_URL wins when it is set to the real domain. A *.vercel.app
+ * address is ignored, because search engines should only ever see the
+ * production domain (the vercel.app host also sends a noindex header, see
+ * next.config.ts). The address is always https, with no trailing slash.
+ */
+export function resolveSiteUrl(env = process.env.NEXT_PUBLIC_SITE_URL, fallback = file.site.url) {
+  const clean = (v: string) => {
+    const withScheme = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+    const u = new URL(withScheme);
+    return `https://${u.host.toLowerCase()}`;
+  };
+  const candidate = env?.trim();
+  if (candidate) {
+    try {
+      const url = clean(candidate);
+      if (!/\.vercel\.app$/.test(new URL(url).host) && !/^(localhost|127\.)/.test(new URL(url).host)) return url;
+    } catch {
+      // not a URL: fall through to the default
+    }
+  }
+  return clean(fallback);
+}
+
 export const siteInfo = {
   ...file.site,
-  url: process.env.NEXT_PUBLIC_SITE_URL || file.site.url,
+  url: resolveSiteUrl(),
 };
 
 const byDate = (a: Entry, b: Entry) => (b.date ?? "").localeCompare(a.date ?? "");

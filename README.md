@@ -26,7 +26,10 @@ Copy `.env.example` to `.env.local` (or set these in your host, e.g. Vercel):
 - `DATABASE_URL`: the Neon connection string (Neon console → project
   **mobile-homes-and-beyond** → Connect)
 - `BETTER_AUTH_SECRET`: a long random string (`openssl rand -base64 32`)
-- `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL`: the public URL, e.g. `https://mobilehomesandbeyond.com`
+- `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL`: the public URL, `https://www.mobilehomesandbeyond.com`
+  (the www host is the primary domain in Vercel; the bare domain redirects to it). `NEXT_PUBLIC_SITE_URL`
+  is optional: without it, canonical tags, the sitemap and robots.txt use the address in
+  `content/site.json`. A `*.vercel.app` value is ignored so search engines only see the real domain.
 - `ADMIN_EMAIL`: the email allowed to create the admin account
 - `BLOB_READ_WRITE_TOKEN` (optional but recommended): a Vercel Blob store for
   media uploads. With it, uploads go straight from the browser to Blob in parts,

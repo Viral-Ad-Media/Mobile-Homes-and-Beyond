@@ -23,3 +23,14 @@ export async function findRedirect(pathname: string): Promise<Rule | null> {
     return null; // table missing or DB down: never break the site over redirects
   }
 }
+
+/** Every redirect source (lowercase, as stored), so the sitemap can leave those URLs out. */
+export async function listRedirectSources(): Promise<Set<string>> {
+  if (!hasDatabase()) return new Set();
+  try {
+    const rows = await db().select({ source: schema.redirects.source }).from(schema.redirects);
+    return new Set(rows.map((r) => r.source.toLowerCase()));
+  } catch {
+    return new Set();
+  }
+}
