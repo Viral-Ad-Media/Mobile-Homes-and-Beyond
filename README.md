@@ -95,3 +95,9 @@ Elementor content, and sanitises every body.
 The old WordPress install was compromised: it had malicious `mu-plugins`, fake
 proxy folders and a replaced `sitemap.xml`. None of that code is in this
 project. Rotate the hosting, WordPress and database passwords.
+
+## Automation API
+
+`/api/automation` is a small JSON API for scheduled jobs: list and read articles, add affiliate products, update an article body, save a new draft, and refresh cached pages. It is off until `AUTOMATION_TOKEN` is set (32+ characters, `openssl rand -hex 32`); callers send `Authorization: Bearer <token>`.
+
+It never publishes, unpublishes, deletes or renames anything. Body updates return the previous body, and a body more than 40% shorter than the current one is refused unless `allowShrink` is sent. The routes are listed at the top of `lib/automation/handler.ts`, which is the same file in every site in the network; `lib/automation/site.ts` holds what is specific to this site.
