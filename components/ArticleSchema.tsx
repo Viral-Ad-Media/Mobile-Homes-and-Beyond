@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getCategories, getEntry, getSeoSettings, getSettings, siteInfo } from "@/lib/content";
 import { db, hasDatabase, schema } from "@/lib/db";
+import { LOGO_IMAGE, SHARE_IMAGE } from "@/lib/brand";
 
 const abs = (u: string) => (/^https?:\/\//.test(u) ? u : `${siteInfo.url.replace(/\/$/, "")}${u.startsWith("/") ? "" : "/"}${u}`);
 
@@ -16,7 +17,7 @@ export default async function ArticleSchema({ slug }: { slug: string }) {
   }
   const url = abs(`/${entry.slug}/`);
   const cat = cats.find((c) => c.slug === entry.categories[0]);
-  const image = entry.featuredImage || seo.defaultImage;
+  const image = entry.featuredImage || seo.defaultImage || SHARE_IMAGE.url;
   const data = {
     "@context": "https://schema.org",
     "@graph": [
@@ -37,7 +38,7 @@ export default async function ArticleSchema({ slug }: { slug: string }) {
           "@type": "Organization",
           name: seo.publisher || site.name,
           url: abs("/"),
-          ...(seo.publisherLogo ? { logo: { "@type": "ImageObject", url: abs(seo.publisherLogo) } } : {}),
+          logo: { "@type": "ImageObject", url: abs(seo.publisherLogo || LOGO_IMAGE) },
         },
       },
       {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../blog.css";
@@ -52,11 +53,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: entry?.seoTitle || title,
       description,
-      images: image ? [{ url: image, alt: entry?.featuredImageAlt || title }] : undefined,
+      images: image ? [{ url: image, alt: entry?.featuredImageAlt || title }] : [SHARE_IMAGE],
       type: entry?.type === "post" ? "article" : "website",
       ...(entry?.type === "post" ? { publishedTime: entry.date ?? undefined, modifiedTime: entry.modified ?? undefined } : {}),
     },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", images: [image || SHARE_IMAGE.url] },
   };
 }
 
